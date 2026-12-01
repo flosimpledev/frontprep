@@ -28,12 +28,11 @@ export default function App() {
     );
   }
 
-  if (status === "results") {
-    const score = quiz.filter((q, i) => answers[i] === q.answer).length;
+    if (status === "results") {
     return (
       <ScoreBoard
-        score={score}
-        total={quiz.length}
+        questions={quiz}
+        answers={answers}
         onRestart={() => dispatch({ type: "RESTART" })}
       />
     );
