@@ -1,8 +1,9 @@
 import { useReducer } from "react";
-import { questions } from "./data/questions";
+import { questions, categories, counts } from "./data/questions";
 import { quizReducer, initialState } from "./quizReducer";
-
-const letters = ["A", "B", "C", "D"];
+import CategoryPicker from "./components/CategoryPicker";
+import QuestionCard from "./components/QuestionCard";
+import ScoreBoard from "./components/ScoreBoard";
 
 export default function App() {
   const [state, dispatch] = useReducer(quizReducer, initialState);
@@ -10,55 +11,42 @@ export default function App() {
 
   if (status === "menu") {
     return (
-      <div>
-        <h1>FrontPrep</h1>
-        <button
-          onClick={() =>
-            dispatch({
-              type: "START",
-              questions: questions.filter((q) => q.category === "HTML"),
-            })
-          }
-        >
-          Start HTML quiz
-        </button>
-      </div>
+      <CategoryPicker
+        categories={categories}
+        counts={counts}
+        total={questions.length}
+        onStart={(category) =>
+          dispatch({
+            type: "START",
+            questions:
+              category === "All"
+                ? questions
+                : questions.filter((q) => q.category === category),
+          })
+        }
+      />
     );
   }
 
   if (status === "results") {
     const score = quiz.filter((q, i) => answers[i] === q.answer).length;
     return (
-      <div>
-        <h1>Score: {score} / {quiz.length}</h1>
-        <button onClick={() => dispatch({ type: "RESTART" })}>Restart</button>
-      </div>
+      <ScoreBoard
+        score={score}
+        total={quiz.length}
+        onRestart={() => dispatch({ type: "RESTART" })}
+      />
     );
   }
 
-  const q = quiz[index];
-  const picked = answers[index];
-
   return (
-    <div>
-      <p>Question {index + 1} of {quiz.length}</p>
-      <h2>{q.question}</h2>
-      {q.options.map((opt, i) => (
-        <div key={i}>
-          <button
-            onClick={() => dispatch({ type: "ANSWER", choice: i })}
-            disabled={picked !== null}
-          >
-            {letters[i]}. {opt}
-          </button>
-        </div>
-      ))}
-      {picked !== null && (
-        <>
-          <p>{picked === q.answer ? "Correct!" : "Wrong."} {q.explanation}</p>
-          <button onClick={() => dispatch({ type: "NEXT" })}>Next</button>
-        </>
-      )}
-    </div>
+    <QuestionCard
+      question={quiz[index]}
+      index={index}
+      total={quiz.length}
+      picked={answers[index]}
+      onAnswer={(choice) => dispatch({ type: "ANSWER", choice })}
+      onNext={() => dispatch({ type: "NEXT" })}
+    />
   );
 }
