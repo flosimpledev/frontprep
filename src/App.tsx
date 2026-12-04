@@ -27,8 +27,8 @@ export default function App() {
       />
     );
   }
-
-    if (status === "results") {
+  
+  if (status === "results") {
     return (
       <ScoreBoard
         questions={quiz}
