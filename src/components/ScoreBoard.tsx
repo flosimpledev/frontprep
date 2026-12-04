@@ -1,6 +1,11 @@
 import type { Question } from "../types";
+import HowItWorks from "./HowItWorks";
 
 const letters = ["A", "B", "C", "D"];
+
+const snippet = `const wrong = questions
+  .map((q, i) => ({ q, picked: answers[i] })) // pair each question with your answer
+  .filter(({ q, picked }) => picked !== q.answer); // keep only the wrong ones`;
 
 type Props = {
   questions: Question[];
@@ -22,7 +27,9 @@ export default function ScoreBoard({ questions, answers, onRestart }: Props) {
       <h1>
         Score: {score} / {total} ({percent}%)
       </h1>
-      <button onClick={onRestart}>Back to categories</button>
+      <button className="primary" onClick={onRestart}>
+        Back to categories
+      </button>
 
       {wrong.length === 0 ? (
         <p>Perfect score! Nothing to review.</p>
@@ -30,7 +37,7 @@ export default function ScoreBoard({ questions, answers, onRestart }: Props) {
         <>
           <h2>Review wrong answers ({wrong.length})</h2>
           {wrong.map(({ q, picked }) => (
-            <div key={q.id}>
+            <div className="review" key={q.id}>
               <h3>{q.question}</h3>
               <p>
                 Your answer:{" "}
@@ -39,11 +46,12 @@ export default function ScoreBoard({ questions, answers, onRestart }: Props) {
               <p>
                 Correct answer: {letters[q.answer]}. {q.options[q.answer]}
               </p>
-              <p>{q.explanation}</p>
+              <p className="meta">{q.explanation}</p>
             </div>
           ))}
         </>
       )}
+      <HowItWorks title="wrong-answer review" code={snippet} />
     </div>
   );
 }

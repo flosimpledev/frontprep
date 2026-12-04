@@ -1,7 +1,14 @@
 import { useEffect, useState } from "react";
 import type { Question } from "../types";
+import HowItWorks from "./HowItWorks";
 
 const letters = ["A", "B", "C", "D"];
+
+const snippet = `useEffect(() => {
+  if (picked !== null) return;
+  const id = setInterval(() => setSeconds((s) => s + 1), 1000);
+  return () => clearInterval(id); // cleanup stops the timer
+}, [picked]);`;
 
 type Props = {
   question: Question;
@@ -15,14 +22,12 @@ type Props = {
 export default function QuestionCard({ question, index, total, picked, onAnswer, onNext }: Props) {
   const [seconds, setSeconds] = useState(0);
 
-  // Timer: counts up until you answer
   useEffect(() => {
     if (picked !== null) return;
     const id = setInterval(() => setSeconds((s) => s + 1), 1000);
     return () => clearInterval(id);
   }, [picked]);
 
-  // Keyboard: A to D answers, Enter goes next
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -38,27 +43,40 @@ export default function QuestionCard({ question, index, total, picked, onAnswer,
     return () => window.removeEventListener("keydown", onKey);
   }, [question, picked, onAnswer, onNext]);
 
+  function optionClass(i: number) {
+    if (picked === null) return "option";
+    if (i === question.answer) return "option correct";
+    if (i === picked) return "option wrong";
+    return "option";
+  }
+
+  const progress = ((index + (picked !== null ? 1 : 0)) / total) * 100;
+
   return (
     <div>
-      <p>
-        Question {index + 1} of {total} · {question.category} · Time: {seconds}s
+      <div className="bar">
+        <div style={{ width: `${progress}%` }} />
+      </div>
+      <p className="meta">
+        Question {index + 1} of {total} · {question.category} · {seconds}s
       </p>
       <h2>{question.question}</h2>
       {question.options.map((opt, i) => (
-        <div key={i}>
-          <button onClick={() => onAnswer(i)} disabled={picked !== null}>
-            {letters[i]}. {opt}
-          </button>
-        </div>
+        <button key={i} className={optionClass(i)} onClick={() => onAnswer(i)} disabled={picked !== null}>
+          <strong>{letters[i]}.</strong> {opt}
+        </button>
       ))}
       {picked !== null && (
         <>
-          <p>
-            {picked === question.answer ? "Correct!" : "Wrong."} {question.explanation}
-          </p>
-          <button onClick={onNext}>{index === total - 1 ? "Finish" : "Next"} (Enter)</button>
+          <div className="explain">
+            <strong>{picked === question.answer ? "Correct!" : "Wrong."}</strong> {question.explanation}
+          </div>
+          <button className="primary" onClick={onNext}>
+            {index === total - 1 ? "Finish" : "Next"} (Enter)
+          </button>
         </>
       )}
+      <HowItWorks title="timer and cleanup" code={snippet} />
     </div>
   );
 }
